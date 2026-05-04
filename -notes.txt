@@ -1,0 +1,101 @@
+For changing the SIZE of your image/video, theres a def function.
+    You can call that function repeatedly from a different file with:
+    From (file_name) import rescaleFrame
+
+    Then, when you read your file, you have to make a variable:
+    resized_img = rescaleFrame(img, scale=0.2)
+    where: your image is scaled to 20% of it's original size. Ofc u can change the scale tho
+
+ROTATION also uses a def function that you can also call
+    rotated = rotate(resized_img, 45)
+    You can either give only two parameters: the file and the degree, OR
+    rotated = rotate(resized_img, 45, rotPoint=(100,100))
+    Do that. In the function, the rotPoint is automatically set to the center as default if no parameters are placed, 
+    but you can specify it by adding a parameter. rotPoint means ROTATIONAL POINT. It's from which pixel location your image will be rotating from.
+
+Using CANNY can detect EDGES
+    canny = cv.Canny(img, 125, 175) 
+    where: 125 is the lower threshold and 175 is the upper threshold
+    DILATING makes these edges bigger and thicker and most times... messier'
+    ERODING thins these edges out and can kinda fix DILATION
+
+    basic.py includes:
+    gaussian blur, canny, dilating, eroding, resizing, and cropping
+
+RESIZING is not the same as RESCALING
+    When you resize, the size of the window stays the same and the image accomodates
+    its form based on your parameters.
+
+    When you crop, the file is cut from the size parameters you gave.
+    When you rescale, the file, along with the entire window, changes size based on your parameter.
+
+Making a BLANK window actually has many uses.
+    It can be used for DRAWING and Putting LETTERS.
+
+    Or for SPLIT and MERGE: splitting your file into its 3 colors: red, green, blue
+    this SPLITS the colors image
+    b,g,r = cv.split(img)
+    these are usually displayed in GRAYSCALE, but you can use the MERGE function to display its colors:
+    blue = cv.merge([b, blank, blank]) -> for individual
+    merged = cv.merge([b,g,r]) -> for merging all colors
+
+    Or for MASKING
+    Where you first create a blank shape to mask:
+    mask = cv.circle(blank.copy(), (img.shape[1]//2 + 45, img.shape[0]//2), 100, 255, thickness=-1)
+    and then you use BITWISE OPERATORS: and, or, xor, not:
+    masked = cv.bitwise_and(img, img, mask=mask)
+
+HISTOGRAMS can be done either in GRAYSCALE or color
+    for GRAYSCALE:
+    gray_hist = cv.calcHist([gray], [0], None, [256], [0,256]) 
+
+    for COLORS, you can either make a histogram with all 3 colors, or do individual ones with a FOR loop
+    colors = ('b', 'g', 'r')
+    for i,col in enumerate(colors):
+        hist = cv.calcHist([img], [i], mask, [256], [0,256]) 
+        plt.plot(hist, color=col)
+        plt.xlim([0,256])
+    
+    the THIRD parameter can either be NONE or MASK
+    None means that you're using the full image
+    Mask means that you're using the mask you previously created and generating a histogram only for the masked area
+
+SMOOTHING blurs the image, and there are different techniques
+    AVERAGING
+    GAUSSIAN
+    MEDIAN
+    BILATERAL
+
+    bilateral and median are most used for ML applications
+    
+CONTOURS are similar to EDGES
+    Usually with contours, you first use CANNY to get the contours from the edges. This prevents your system from detecting too much noise
+    You can also use thresholding instead of canny.
+    
+    Contours only take GRAYSCALE images, so convert first.
+
+THRESHOLDING is when you binarize (convert the image values to just 1 or 0 or b&w)
+    There's SIMPLE thresholding where u set ur own threshold values
+    threshold, thresh = cv.threshold(gray, 100, 255, cv.THRESH_BINARY)
+    the THRESH is where the image is returned. 100 is the set value and 255 is the maximum 
+
+    and there's ADAPTIVE, which calculates the value for u
+    adaptive_thresh = cv.adaptiveThreshold(gray, 255, cv.ADAPTIVE_THRESH_GAUSSIAN_C, cv.THRESH_BINARY, 11, 9) 
+    3rd parameter can change depending on what kind of image/file you're working on. 
+    it can be MEAN or GAUSSIAN, 
+
+GRADIENTS are similar to EDGES
+    It has LAPLACIAN and SOBEL
+
+    LAPLACIAN returns an image that's closer to the original
+
+    SOBEL has 2 values: x and y
+    Both values return different images, x returns the gradients along the horizontal axis and y returns the gradients along the vertical axis
+    You can combine x and y with the bitwise_or function
+    More advanced cases use SOBEL
+    CANNY uses SOBEL in its process
+
+HAAR CASCADES is a face detection classifier
+    You import the classifier from github into an xml file, then call it through
+    faces_rect = haar_cascade.detectMultiScale(gray, scaleFactor=1.1, minNeighbors=6)
+    When you increase the minNeighbors, it makes the system less likely to detect noise, but it becomes more sensitive, so certain faces may not be detected with the model
